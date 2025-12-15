@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Oceannix Finanzas</title>
+
+<style>
+:root{
+  --bg:#071820;
+  --panel:#0b2c3a;
+  --card:#0b1f2a;
+  --cian:#00e5ff;
+  --verde:#4caf50;
+  --rojo:#ff5252;
+  --txt:#e0e0e0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;
+  background:linear-gradient(135deg,#071820,#0b2c3a);
+  color:var(--txt);
+}
+header{
+  text-align:center;
+  padding:20px;
+  color:var(--cian);
+  letter-spacing:2px;
+  font-size:20px;
+}
+nav{
+  display:flex;
+  background:rgba(11,44,58,.95);
+  position:sticky;
+  top:0;
+}
+nav button{
+  flex:1;
+  padding:12px;
+  background:none;
+  border:none;
+  color:var(--cian);
+  font-size:13px;
+}
+nav button.active{
+  background:var(--cian);
+  color:#00232d;
+  font-weight:bold;
+}
+section{display:none;padding:20px;}
+section.active{display:block;}
+label{font-size:14px;}
+input,select{
+  width:100%;
+  padding:12px;
+  margin:6px 0 16px;
+  background:var(--card);
+  border:none;
+  border-radius:8px;
+  color:var(--txt);
+  font-size:16px;
+}
+select[multiple]{height:160px;}
+button.registrar{
+  width:100%;
+  padding:14px;
+  background:linear-gradient(135deg,var(--cian),#00bcd4);
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  font-size:16px;
+  color:#00232d;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+th,td{
+  padding:8px;
+  border-bottom:1px solid #234;
+  text-align:center;
+}
+th{color:var(--cian);}
+.ingreso{color:var(--verde);}
+.egreso{color:var(--rojo);}
+small{opacity:.7}
+</style>
+</head>
+
+<body>
+
+<header>OCEANNIX · FINANZAS</header>
+
+<nav>
+  <button class="active" onclick="cambiar('ingresos',this)">Ingresos</button>
+  <button onclick="cambiar('egresos',this)">Egresos</button>
+  <button onclick="cambiar('movimientos',this)">Movimientos</button>
+  <button onclick="cambiar('valor',this)">Valor</button>
+  <button onclick="cambiar('fondos',this)">Fondos</button>
+</nav>
+
+<!-- INGRESOS -->
+<section id="ingresos" class="active">
+  <label>Fecha</label><input type="date" id="i_fecha">
+  <label>Hora</label><input type="time" id="i_hora">
+  <label>Concepto</label><input type="text" id="i_concepto">
+  <label>Monto</label><input type="number" id="i_monto" step="0.01">
+  <button class="registrar" onclick="agregarIngreso()">Registrar ingreso</button>
+</section>
+
+<!-- EGRESOS -->
+<section id="egresos">
+  <label>Fecha</label><input type="date" id="e_fecha">
+  <label>Hora</label><input type="time" id="e_hora">
+  <label>Concepto</label><input type="text" id="e_concepto">
+  <label>Monto</label><input type="number" id="e_monto" step="0.01">
+
+  <label>Fondos a utilizar</label>
+  <select id="e_fondos" multiple></select>
+  <small>Puedes seleccionar uno o varios fondos</small>
+
+  <button class="registrar" onclick="agregarEgreso()">Registrar egreso</button>
+</section>
+
+<!-- MOVIMIENTOS -->
+<section id="movimientos">
+<table>
+<thead>
+<tr>
+<th>Fecha</th><th>Hora</th><th>Tipo</th><th>Fondo</th><th>Monto</th><th>Balance</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+</section>
+
+<!-- VALOR PRESUPUESTAL -->
+<section id="valor">
+<table>
+<tr><th>Fondo</th><th>Créditos</th></tr>
+<tr><td>Fondos Generales</td><td>5</td></tr>
+<tr><td>Fondos de Emergencia</td><td>4</td></tr>
+<tr><td>Fondos de Inversión</td><td>3</td></tr>
+<tr><td>Fondos de Vida</td><td>3</td></tr>
+<tr><td>Fondos Sanitarios</td><td>2</td></tr>
+<tr><td>Fondos para la Vivienda</td><td>2</td></tr>
+<tr><td>Fondos de Movilidad</td><td>2</td></tr>
+<tr><td>Cuenta Pública</td><td>1</td></tr>
+<tr><td>Iniciativa Privada</td><td>1</td></tr>
+<tr><td>Recreativos</td><td>1</td></tr>
+<tr><td>Adquisitivos</td><td>1</td></tr>
+</table>
+</section>
+
+<!-- FONDOS -->
+<section id="fondos">
+<table>
+<thead><tr><th>Fondo</th><th>Monto</th></tr></thead>
+<tbody id="tablaFondos"></tbody>
+</table>
+</section>
+
+<script>
+const catalogoFondos=[
+ {nombre:"Fondos Generales",creditos:5},
+ {nombre:"Fondos de Emergencia",creditos:4},
+ {nombre:"Fondos de Inversión",creditos:3},
+ {nombre:"Fondos de Vida",creditos:3},
+ {nombre:"Fondos Sanitarios",creditos:2},
+ {nombre:"Fondos para la Vivienda",creditos:2},
+ {nombre:"Fondos de Movilidad",creditos:2},
+ {nombre:"Fondos para la Cuenta Pública",creditos:1},
+ {nombre:"Fondos para la Iniciativa Privada",creditos:1},
+ {nombre:"Fondos Recreativos",creditos:1},
+ {nombre:"Fondos Adquisitivos",creditos:1}
+];
+const TOTAL_CREDITOS=25;
+
+let mov=JSON.parse(localStorage.getItem("mov"))||[];
+let fondos=JSON.parse(localStorage.getItem("fondos"))||{};
+
+catalogoFondos.forEach(f=>{
+ if(!(f.nombre in fondos)) fondos[f.nombre]=0;
+ let o=document.createElement("option");
+ o.value=f.nombre;
+ o.textContent=f.nombre;
+ e_fondos.appendChild(o);
+});
+let ded=document.createElement("option");
+ded.value="DEDUCCION";
+ded.textContent="Deducción presupuestal";
+e_fondos.appendChild(ded);
+
+function ahora(){
+ const d=new Date();
+ return{f:d.toISOString().split("T")[0],h:d.toTimeString().slice(0,5)};
+}
+function guardar(){localStorage.setItem("mov",JSON.stringify(mov));}
+function cambiar(id,btn){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="movimientos") render();
+ if(id==="fondos") actualizarFondos();
+}
+
+function agregarIngreso(){
+ const m=parseFloat(i_monto.value);
+ if(!m) return alert("Ingresa un monto");
+ const t=ahora();
+ mov.push({f:i_fecha.value||t.f,h:i_hora.value||t.h,tipo:"Ingreso",fondo:"-",m:m});
+ catalogoFondos.forEach(f=>{
+   fondos[f.nombre]+= (m/TOTAL_CREDITOS)*f.creditos;
+ });
+ localStorage.setItem("fondos",JSON.stringify(fondos));
+ guardar(); alert("Ingreso registrado");
+}
+
+function agregarEgreso(){
+ const m=parseFloat(e_monto.value);
+ if(!m) return alert("Ingresa un monto");
+ const sel=[...e_fondos.selectedOptions].map(o=>o.value);
+ if(sel.length===0) return alert("Selecciona al menos un fondo");
+
+ const t=ahora();
+
+ if(sel.includes("DEDUCCION")){
+   mov.push({f:e_fecha.value||t.f,h:e_hora.value||t.h,tipo:"Egreso",fondo:"Deducción presupuestal",m:-m});
+   catalogoFondos.forEach(f=>{
+     fondos[f.nombre]-=(m/TOTAL_CREDITOS)*f.creditos;
+   });
+ }else{
+   const parte=m/sel.length;
+   sel.forEach(f=>{
+     fondos[f]-=parte;
+     mov.push({f:e_fecha.value||t.f,h:e_hora.value||t.h,tipo:"Egreso",fondo:f,m:-parte});
+   });
+ }
+ localStorage.setItem("fondos",JSON.stringify(fondos));
+ guardar(); alert("Egreso registrado");
+}
+
+function render(){
+ tabla.innerHTML="";
+ let bal=0;
+ mov.forEach(x=>{
+  bal+=x.m;
+  tabla.innerHTML+=`
+  <tr>
+    <td>${x.f}</td>
+    <td>${x.h}</td>
+    <td class="${x.tipo==="Ingreso"?"ingreso":"egreso"}">${x.tipo}</td>
+    <td>${x.fondo}</td>
+    <td>$${Math.abs(x.m).toFixed(2)}</td>
+    <td>$${bal.toFixed(2)}</td>
+  </tr>`;
+ });
+}
+
+function actualizarFondos(){
+ tablaFondos.innerHTML="";
+ Object.keys(fondos).forEach(f=>{
+  tablaFondos.innerHTML+=`<tr><td>${f}</td><td>$${fondos[f].toFixed(2)}</td></tr>`;
+ });
+}
+render();
+</script>
+
+</body>
+</html>
